@@ -513,6 +513,32 @@ body.is-admin .hdr-user .role{background:#E6F7EF;color:#0B7A45}
 .hdr-title .sys{font-size:14px;font-weight:800;letter-spacing:.01em;line-height:1.25}
 .hdr-title .tag{text-transform:none;letter-spacing:0;font-size:11.5px;font-weight:500;margin:2px 0 0;color:var(--text2)}
 @media (min-width:641px) and (max-width:899px){.hdr-title{display:none}}
+
+/* ══ HERO & KPI — gaya dashboard korporat modern ══ */
+.hero{background:linear-gradient(120deg,#0F2942 0%,#13506A 52%,#0A8F7E 100%);border:0;border-radius:16px;padding:22px 20px 56px;color:#fff;position:relative;overflow:hidden;margin-bottom:0}
+.hero::before{display:block;content:"";position:absolute;inset:0;opacity:.35;background-image:radial-gradient(rgba(255,255,255,.14) 1px,transparent 1.5px);background-size:16px 16px}
+.hero::after{display:block;content:"";position:absolute;right:-70px;top:-90px;width:300px;height:300px;border-radius:50%;background:radial-gradient(circle,rgba(13,207,180,.32),transparent 70%)}
+.hero-content{position:relative;z-index:1;max-width:100%}
+.hero-crumb{display:flex;align-items:center;gap:8px;font-size:11px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:#9FE7DB;margin-bottom:8px}
+.hero-crumb i{width:4px;height:4px;border-radius:50%;background:#9FE7DB;opacity:.6}
+.hero-title{font-size:28px;font-weight:800;letter-spacing:-.3px;line-height:1.12}
+.hero-sub{font-size:13px;opacity:.82;margin-top:6px;line-height:1.5;max-width:560px}
+.hero-chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.hchip{display:inline-flex;align-items:center;gap:7px;font-size:11.5px;font-weight:600;padding:5px 11px;border-radius:999px;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.2)}
+.hchip .dot{width:7px;height:7px;border-radius:50%;background:#34D399;box-shadow:0 0 0 3px rgba(52,211,153,.28)}
+.hero-art{display:none;position:absolute;right:28px;bottom:58px;gap:10px;z-index:1}
+.hero-art div{width:84px;padding:8px 6px;border-radius:12px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.18);backdrop-filter:blur(2px)}
+.hero-art svg{width:100%!important;height:auto!important;display:block}
+.summary-bar{position:relative;z-index:2;margin:-36px 10px 16px;border-radius:12px;box-shadow:0 10px 24px rgba(15,41,66,.13),0 0 0 1px var(--border)}
+.summary-cell svg{width:30px;height:30px;padding:7px;border-radius:9px;background:#E6F4F1;color:var(--teal);margin-bottom:6px}
+@media (min-width:640px){
+  .hero{padding:30px 32px 66px}.hero-title{font-size:36px}.hero-sub{font-size:14px}
+  .summary-bar{margin:-42px 24px 18px}
+  .summary-cell{display:grid;grid-template-columns:auto 1fr;column-gap:12px;align-items:center;text-align:left;padding:16px 20px}
+  .summary-cell svg{grid-row:1/span 2;width:42px;height:42px;padding:10px;border-radius:11px;margin:0}
+  .summary-n{font-size:26px;line-height:1.1}.summary-l{margin-top:0;font-size:10.5px}
+}
+@media (min-width:1000px){.hero-content{max-width:52%}.hero-art{display:flex}}
 </style>
 </head>
 <body>
@@ -536,22 +562,16 @@ body.is-admin .hdr-user .role{background:#E6F7EF;color:#0B7A45}
 
   <!-- HERO -->
   <div class="hero">
-    <div class="hero-glow"></div>
-    <div class="hero-icon">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-        <path d="M3 7h18l-1.6 13a2 2 0 0 1-2 1.8H6.6a2 2 0 0 1-2-1.8Z"/>
-        <path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>
-        <path d="M10 11v6M14 11v6"/>
-      </svg>
-    </div>
     <div class="hero-content">
-      <div class="hero-label">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"/></svg>
-        Inventory Data
-      </div>
+      <div class="hero-crumb"><span>Inventory Data</span><i></i><span>Smelter &amp; PMR</span></div>
       <div class="hero-title">Roll Of (RO) Box</div>
       <div class="hero-sub">Non-Hazardous &amp; Hazardous collecting containers — track availability &amp; placement</div>
+      <div class="hero-chips">
+        <span class="hchip"><b class="dot"></b><span id="hero-sync">Memuat data…</span></span>
+        <span class="hchip">PTFI · PPLi</span>
+      </div>
     </div>
+    <div class="hero-art" id="hero-art"></div>
   </div>
 
   <!-- SUMMARY -->
@@ -759,12 +779,14 @@ async function loadData() {
     const d = buildData(j.types, j.boxes, j.locations);
     if (!d.boxes.length) throw new Error("Sheet RO_Box_Types kosong atau judul kolom tidak sesuai.");
     applyData(d); render();
+    document.getElementById("hero-sync").textContent = "Diperbarui " + new Date().toLocaleString("id-ID", { day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit" });
   } catch (err) { if (SESSION) showError(err.message); }
 }
 
 // ── State loading / error ──
 function showLoading() {
   document.getElementById("visible-count").textContent = "";
+  document.getElementById("hero-sync").textContent = "Memuat data…";
   document.getElementById("cards-grid").innerHTML = `
     <div class="no-result" style="grid-column:1/-1">
       <div class="no-result-title">Memuat data dari spreadsheet…</div>
@@ -1269,6 +1291,7 @@ renderModalLocations = function () { _rml(); decorateLocs(); };
 
 // ── INIT ──
 $id("hdr-logo").src = $id("login-logo").src;
+$id("hero-art").innerHTML = ["Blue","Yellow","Black","Red","Green"].map(c => `<div>${boxSVG(c)}</div>`).join("");
 if (SESSION) startApp(); else showLogin();
 </script>
 </body>
