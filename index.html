@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#0F2942">
 <title>RO Box Directory – PTFI PPLi</title>
 <style>
@@ -694,7 +694,7 @@ const toNum = v => { const n = parseInt(String(v).replace(/[^\d-]/g, ""), 10); r
 function buildData(typesRaw, boxRaw, locRaw) {
   const boxes = typesRaw.filter(t => t.color).map(t => {
     const color = t.color.trim();
-    const hex = t.color_hex || "#0B9E8A";
+    const hex = /^#[0-9a-fA-F]{3,8}$/.test(t.color_hex || "") ? t.color_hex : "#0B9E8A";
     const st = RO_STYLE[color] || { stripeGrad:`135deg,${hex} 0%,${hex} 100%`, badgeBg:"#EEF2F5", badgeColor:"#1F2D3A" };
     return {
       id: t.id, color, colorHex: hex,
@@ -754,7 +754,7 @@ function showError(msg) {
   document.getElementById("cards-grid").innerHTML = `
     <div class="no-result" style="grid-column:1/-1">
       <div class="no-result-title">Data gagal dimuat</div>
-      <div class="no-result-sub">${msg}</div>
+      <div class="no-result-sub">${esc(msg)}</div>
       <div style="margin-top:12px"><span class="chip active" id="retry-btn">Coba lagi</span></div>
     </div>`;
   document.getElementById("retry-btn").addEventListener("click", loadData);
@@ -863,14 +863,14 @@ function render() {
          l.o.toLowerCase().includes(queryLocation) ||
          l.s.toLowerCase().includes(queryLocation))
       ));
-      emptyMsg = `No RO Box found placed at a location matching "${queryLocation}".`;
+      emptyMsg = `No RO Box found placed at a location matching "${esc(queryLocation)}".`;
     }
   } else if (activeMode === "serial") {
     if (!querySerial) {
       list = RO_BOXES;
     } else {
       list = RO_BOXES.filter(b => (BOX_NUMBERS[b.color] || []).some(no => no.toLowerCase().includes(querySerial)));
-      emptyMsg = `No RO Box found with a serial number matching "${querySerial}".`;
+      emptyMsg = `No RO Box found with a serial number matching "${esc(querySerial)}".`;
     }
   }
 
@@ -907,16 +907,16 @@ function render() {
     const boxCount = (BOX_NUMBERS[b.color] || []).length;
     const atLaydown = Math.max(boxCount - locCount, 0);
     return `
-    <div class="ro-card" data-color="${b.color}" data-hex="${b.colorHex}">
+    <div class="ro-card" data-color="${esc(b.color)}" data-hex="${esc(b.colorHex)}">
       <div class="ro-card-stripe" style="background:linear-gradient(${b.stripeGrad})"></div>
       <div class="ro-card-body">
         <div class="ro-card-tags">
           ${wasteTag}
-          <span class="tag-pill tag-type">${b.color}</span>
+          <span class="tag-pill tag-type">${esc(b.color)}</span>
         </div>
         <div class="box-illustration">${boxSVG(b.color)}</div>
-        <div class="ro-card-name">${b.type}</div>
-        <div class="ro-card-desc">${b.wasteCategory}</div>
+        <div class="ro-card-name">${esc(b.type)}</div>
+        <div class="ro-card-desc">${esc(b.wasteCategory)}</div>
         <div class="ro-stats">
           <div class="ro-stat">
             <div><span class="n">${locCount}</span><span class="unit"> Site</span></div>
@@ -977,16 +977,16 @@ function renderModalLocations() {
           ${pickLocIcon(it.m, it.s)}
         </div>
         <div class="loc-body">
-          <div class="loc-specific">${it.s}</div>
+          <div class="loc-specific">${esc(it.s)}</div>
           <div class="loc-badges">
-            <span class="loc-badge">${ICON.building} ${it.m}</span>
-            <span class="loc-badge owner">${it.o}</span>
+            <span class="loc-badge">${ICON.building} ${esc(it.m)}</span>
+            <span class="loc-badge owner">${esc(it.o)}</span>
           </div>
         </div>
       </div>`).join("")}</div>`
     : `<div class="loc-empty">${ICON.inbox}<div>${
-        q ? `Tidak ada lokasi yang cocok dengan "${q}".`
-          : `Belum ada lokasi yang tercatat menggunakan RO Box ${currentDetailColor}.`
+        q ? `Tidak ada lokasi yang cocok dengan "${esc(q)}".`
+          : `Belum ada lokasi yang tercatat menggunakan RO Box ${esc(currentDetailColor)}.`
       }</div></div>`;
 }
 
@@ -1013,9 +1013,9 @@ function openLocationModal(color, hex) {
 
   document.getElementById("boxno-chips").innerHTML = nums.length
     ? `<div class="boxno-grid">${nums.map(no => `
-      <div class="boxno-card" data-no="${no}" style="--card-accent:${currentDetailHex}">
+      <div class="boxno-card" data-no="${esc(no)}" style="--card-accent:${currentDetailHex}">
         <div class="bc-icon">${ICON.box3d}</div>
-        <div class="bc-num">#${no}</div>
+        <div class="bc-num">#${esc(no)}</div>
       </div>`).join("")}</div>`
     : `<span class="loc-empty" style="padding:8px 0;">Belum ada nomor unit terdaftar.</span>`;
 
@@ -1111,7 +1111,7 @@ document.getElementById("clear-serial").addEventListener("click", () => {
 //  LOGIN SESSION & EDIT DATA (via Google Apps Script)
 //  Isi API_URL dengan URL Web App hasil Deploy (lihat Code.gs)
 // ══════════════════════════════════════════════
-const API_URL = "https://script.google.com/macros/s/AKfycbzPgewM1vMjI0f2ih60jxFwoqFIiJApCvM1iCjwHvOd6P0S1d3Pb5tfqD5wZG18fPfL7w/exec";
+const API_URL = "https://script.google.com/macros/s/AKfycbxXVyTD6g-uub1Idr3UpNrz0WiX_DpvMYOHHvzdVdNXIR5EIiFTUSrcgT_m-lHnpppI5w/exec";
 let SESSION = null;
 try { SESSION = JSON.parse(sessionStorage.getItem("ro-session")); } catch (e) {}
 const $id = id => document.getElementById(id);
